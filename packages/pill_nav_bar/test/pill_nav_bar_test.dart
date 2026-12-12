@@ -1,18 +1,43 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/cupertino.dart' show CupertinoApp;
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pill_nav_bar/pill_nav_bar.dart';
 
 const _labels = ['Home', 'Wallet', 'Stats', 'Inbox', 'Settings'];
 
+// Icons without a font: only their identity matters.
+const _circle = IconData(1);
+const _add = IconData(2);
+const _home = IconData(3);
+const _homeOutlined = IconData(4);
+const _settings = IconData(5);
+const _settingsOutlined = IconData(6);
+
+/// The bar at the bottom of a screen, with no app or design system above.
+Widget _screen(
+  Widget bar, {
+  TextDirection direction = TextDirection.ltr,
+  MediaQueryData data = const MediaQueryData(),
+}) => Directionality(
+  textDirection: direction,
+  child: MediaQuery(
+    data: data,
+    child: Align(alignment: Alignment.bottomCenter, child: bar),
+  ),
+);
+
+/// The action button, found by its label.
+final _actionButton = find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == 'Import CSV',
+);
+
 PillNavAction _action(
   PillNavActionPlacement placement, {
   VoidCallback? onTap,
 }) => PillNavAction(
-  icon: const Icon(Icons.add),
+  icon: const Icon(_add),
   label: 'Import CSV',
   onTap: onTap ?? () {},
   placement: placement,
@@ -25,46 +50,42 @@ Widget _bar({
   VoidCallback? onAction,
   ValueListenable<double>? position,
   PillNavSurface surface = const FrostedPillSurface(),
-  PillNavBarTheme? theme,
-  PillNavBarTheme? extension,
+  PillNavBarThemeData? theme,
+  PillNavBarThemeData? inherited,
   bool enableFeedback = true,
+  String Function(int index, int count)? tabSemanticsLabel,
   TextDirection direction = TextDirection.ltr,
   double textScale = 1,
+  Brightness platformBrightness = Brightness.light,
   List<int>? taps,
 }) {
   var current = 0;
-  return MaterialApp(
-    theme: ThemeData(extensions: [?extension]),
-    home: Directionality(
-      textDirection: direction,
-      child: MediaQuery(
-        data: MediaQueryData(
-          disableAnimations: reduceMotion,
-          textScaler: TextScaler.linear(textScale),
-        ),
-        child: StatefulBuilder(
-          builder: (context, setState) => Scaffold(
-            bottomNavigationBar: PillNavBar(
-              items: [
-                for (final label in _labels.take(count))
-                  PillNavItem(icon: const Icon(Icons.circle), label: label),
-              ],
-              currentIndex: current,
-              onTap: (i) {
-                taps?.add(i);
-                setState(() => current = i);
-              },
-              position: position,
-              action: placement == null
-                  ? null
-                  : _action(placement, onTap: onAction),
-              surface: surface,
-              theme: theme,
-              enableFeedback: enableFeedback,
-            ),
-          ),
-        ),
-      ),
+  final bar = StatefulBuilder(
+    builder: (context, setState) => PillNavBar(
+      items: [
+        for (final label in _labels.take(count))
+          PillNavItem(icon: const Icon(_circle), label: label),
+      ],
+      currentIndex: current,
+      onTap: (i) {
+        taps?.add(i);
+        setState(() => current = i);
+      },
+      position: position,
+      action: placement == null ? null : _action(placement, onTap: onAction),
+      surface: surface,
+      theme: theme,
+      tabSemanticsLabel: tabSemanticsLabel,
+      enableFeedback: enableFeedback,
+    ),
+  );
+  return _screen(
+    inherited == null ? bar : PillNavBarTheme(data: inherited, child: bar),
+    direction: direction,
+    data: MediaQueryData(
+      disableAnimations: reduceMotion,
+      textScaler: TextScaler.linear(textScale),
+      platformBrightness: platformBrightness,
     ),
   );
 }
@@ -203,10 +224,7 @@ void main() {
     await tester.pump();
     expect(
       _indicatorX(tester),
-      moreOrLessEquals(
-        tester.getCenter(find.byTooltip('Import CSV')).dx,
-        epsilon: 0.5,
-      ),
+      moreOrLessEquals(tester.getCenter(_actionButton).dx, epsilon: 0.5),
     );
   });
 
@@ -248,12 +266,10 @@ void main() {
     var actions = 0;
     await tester.pumpWidget(_bar(onAction: () => actions++));
     final scale = find.descendant(
-      of: find.byTooltip('Import CSV'),
+      of: _actionButton,
       matching: find.byType(AnimatedScale),
     );
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.byTooltip('Import CSV')),
-    );
+    final gesture = await tester.startGesture(tester.getCenter(_actionButton));
     await tester.pumpAndSettle();
     expect(tester.widget<AnimatedScale>(scale).scale, 0.92);
     await gesture.up();
@@ -274,29 +290,27 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          bottomNavigationBar: PillNavBar(
-            items: const [
-              PillNavItem(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
-              ),
-              PillNavItem(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings),
-                label: 'Settings',
-              ),
-            ],
-            currentIndex: 0,
-            onTap: (_) {},
-          ),
+      _screen(
+        PillNavBar(
+          items: const [
+            PillNavItem(
+              icon: Icon(_homeOutlined),
+              selectedIcon: Icon(_home),
+              label: 'Home',
+            ),
+            PillNavItem(
+              icon: Icon(_settingsOutlined),
+              selectedIcon: Icon(_settings),
+              label: 'Settings',
+            ),
+          ],
+          currentIndex: 0,
+          onTap: (_) {},
         ),
       ),
     );
-    expect(find.byIcon(Icons.home), findsOneWidget);
-    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    expect(find.byIcon(_home), findsOneWidget);
+    expect(find.byIcon(_settingsOutlined), findsOneWidget);
   });
 
   group('semantics', () {
@@ -328,35 +342,15 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('without MaterialLocalizations, positions are in English', (
-      tester,
-    ) async {
+    testWidgets('tabSemanticsLabel translates the positions', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        CupertinoApp(
-          home: Align(
-            alignment: Alignment.bottomCenter,
-            child: PillNavBar(
-              items: const [
-                PillNavItem(icon: Icon(Icons.home), label: 'Home'),
-                PillNavItem(icon: Icon(Icons.settings), label: 'Settings'),
-              ],
-              currentIndex: 0,
-              onTap: (_) {},
-              action: PillNavAction(
-                icon: const Icon(Icons.add),
-                label: 'Add',
-                onTap: () {},
-              ),
-            ),
-          ),
-        ),
+        _bar(tabSemanticsLabel: (i, n) => 'Pestaña ${i + 1} de $n'),
       );
-      expect(tester.takeException(), isNull);
       expect(
-        tester.getSemantics(find.text('Settings')),
+        tester.getSemantics(find.text('Wallet')),
         isSemantics(
-          label: 'Settings\nTab 2 of 2',
+          label: 'Wallet\nPestaña 2 de 4',
           isSelected: false,
           hasSelectedState: true,
           hasTapAction: true,
@@ -396,7 +390,7 @@ void main() {
       moreOrLessEquals(_tabX(tester, 'Home'), epsilon: 0.5),
     );
     expect(
-      tester.getCenter(find.byTooltip('Import CSV')).dx,
+      tester.getCenter(_actionButton).dx,
       greaterThan(_tabX(tester, 'Home')),
       reason: 'leading is on the right',
     );
@@ -420,7 +414,7 @@ void main() {
         PillNavBar(
           items: [
             for (final label in _labels.take(count))
-              PillNavItem(icon: const Icon(Icons.circle), label: label),
+              PillNavItem(icon: const Icon(_circle), label: label),
           ],
           currentIndex: 0,
           onTap: (_) {},
@@ -433,7 +427,7 @@ void main() {
         () => PillNavBar(
           items: [
             for (var i = 0; i < 6; i++)
-              PillNavItem(icon: const Icon(Icons.circle), label: '$i'),
+              PillNavItem(icon: const Icon(_circle), label: '$i'),
           ],
           currentIndex: 0,
           onTap: (_) {},
@@ -457,8 +451,7 @@ void main() {
   group('the action button', () {
     Rect pill(WidgetTester tester) =>
         tester.getRect(find.byKey(const ValueKey(PillNavShape.pill)));
-    Rect action(WidgetTester tester) =>
-        tester.getRect(find.byTooltip('Import CSV'));
+    Rect action(WidgetTester tester) => tester.getRect(_actionButton);
     List<double> tabWidths(WidgetTester tester) => [
       for (final label in _labels.take(4))
         tester
@@ -518,7 +511,7 @@ void main() {
 
     testWidgets('leaves no room when there is none', (tester) async {
       await tester.pumpWidget(_bar(surface: _SpySurface(), placement: null));
-      expect(find.byTooltip('Import CSV'), findsNothing);
+      expect(_actionButton, findsNothing);
       final p = pill(tester);
       final tabs = tabWidths(tester);
       expect(tabs.toSet(), hasLength(1));
@@ -549,7 +542,7 @@ void main() {
               of: find.byKey(ValueKey(shape)),
               matching: shape == PillNavShape.pill
                   ? find.text('Home')
-                  : find.byIcon(Icons.add),
+                  : find.byIcon(_add),
             ),
             findsOneWidget,
           );
@@ -566,45 +559,96 @@ void main() {
   group('theme', () {
     Color labelColor(WidgetTester tester, String label) =>
         tester.widget<Text>(find.text(label)).style!.color!;
+    Color tint(WidgetTester tester) =>
+        ((tester
+                    .widget<DecoratedBox>(
+                      find
+                          .descendant(
+                            of: find.byType(BackdropFilter),
+                            matching: find.byType(DecoratedBox),
+                          )
+                          .first,
+                    )
+                    .decoration)
+                as ShapeDecoration)
+            .color!;
 
-    testWidgets('derives from the color scheme', (tester) async {
+    for (final brightness in Brightness.values) {
+      testWidgets('derives from the platform brightness, $brightness', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_bar(platformBrightness: brightness));
+        final fallback = PillNavBarThemeData.fallback(brightness);
+        expect(labelColor(tester, 'Home'), fallback.selectedColor);
+        expect(labelColor(tester, 'Wallet'), fallback.unselectedColor);
+      });
+    }
+
+    testWidgets('a brightness in the theme wins over the platform', (
+      tester,
+    ) async {
       await tester.pumpWidget(_bar());
-      final scheme = Theme.of(tester.element(find.text('Home'))).colorScheme;
-      expect(labelColor(tester, 'Home'), scheme.onSecondaryContainer);
-      expect(labelColor(tester, 'Wallet'), scheme.onSurfaceVariant);
+      final light = tint(tester);
+      await tester.pumpWidget(
+        _bar(inherited: const PillNavBarThemeData(brightness: Brightness.dark)),
+      );
+      final dark = PillNavBarThemeData.fallback(Brightness.dark);
+      expect(labelColor(tester, 'Home'), dark.selectedColor);
+      expect(tint(tester), isNot(light), reason: 'the surface follows it');
     });
 
-    testWidgets('the extension wins over the derived values', (tester) async {
+    testWidgets('labels take the DefaultTextStyle', (tester) async {
+      await tester.pumpWidget(
+        DefaultTextStyle(
+          style: const TextStyle(fontFamily: 'Inter', letterSpacing: 0.2),
+          child: _bar(),
+        ),
+      );
+      final style = tester.widget<Text>(find.text('Home')).style!;
+      expect(style.fontFamily, 'Inter');
+      expect(style.letterSpacing, 0.2);
+      expect(style.fontSize, 11);
+    });
+
+    testWidgets('the inherited theme wins over the defaults', (tester) async {
       await tester.pumpWidget(
         _bar(
-          extension: const PillNavBarTheme(
+          inherited: const PillNavBarThemeData(
             selectedColor: Color(0xFF00FF00),
             height: 60,
           ),
         ),
       );
       expect(labelColor(tester, 'Home'), const Color(0xFF00FF00));
-      expect(tester.getSize(find.byTooltip('Import CSV')).height, 60);
+      expect(tester.getSize(_actionButton).height, 60);
     });
 
-    testWidgets('the widget parameter wins over the extension', (tester) async {
+    testWidgets('the widget parameter wins over the inherited theme', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _bar(
-          extension: const PillNavBarTheme(
+          inherited: const PillNavBarThemeData(
             selectedColor: Color(0xFF00FF00),
             height: 60,
           ),
-          theme: const PillNavBarTheme(selectedColor: Color(0xFFFF0000)),
+          theme: const PillNavBarThemeData(selectedColor: Color(0xFFFF0000)),
         ),
       );
       expect(labelColor(tester, 'Home'), const Color(0xFFFF0000));
-      expect(tester.getSize(find.byTooltip('Import CSV')).height, 60);
+      expect(tester.getSize(_actionButton).height, 60);
     });
 
     test('lerps', () {
-      const a = PillNavBarTheme(height: 60, indicatorColor: Color(0xFF000000));
-      const b = PillNavBarTheme(height: 80, indicatorColor: Color(0xFFFFFFFF));
-      final mid = a.lerp(b, 0.5);
+      const a = PillNavBarThemeData(
+        height: 60,
+        indicatorColor: Color(0xFF000000),
+      );
+      const b = PillNavBarThemeData(
+        height: 80,
+        indicatorColor: Color(0xFFFFFFFF),
+      );
+      final mid = PillNavBarThemeData.lerp(a, b, 0.5)!;
       expect(mid.height, 70);
       expect(
         mid.indicatorColor,

@@ -14,9 +14,12 @@ with [pill_nav_bar_liquid_glass](https://pub.dev/packages/pill_nav_bar_liquid_gl
   Changing tabs gives a selection click.
 - 2 to 5 tabs, and an optional action button: `center`, `leading`, `trailing`
   or `above`.
-- Themed with a `ThemeExtension`, with defaults from your `ColorScheme`.
+- Themed with its own `PillNavBarTheme`, with monochrome defaults for light
+  and dark.
 - Tab semantics, right-to-left layouts and clamped text scaling.
-- No dependencies beyond Flutter.
+- No dependencies beyond Flutter, and only on its widgets layer: no Material
+  or Cupertino, so it works the same with `material_ui`, `cupertino_ui` or a
+  plain `WidgetsApp`.
 
 ## Installation
 
@@ -28,8 +31,8 @@ Requires Flutter 3.32 or later.
 
 ## Usage
 
-Put the bar in `Scaffold.bottomNavigationBar`, and set `extendBody` so the
-page scrolls under the floating pill:
+In a Material app, put the bar in `Scaffold.bottomNavigationBar`, and set
+`extendBody` so the page scrolls under the floating pill:
 
 ```dart
 import 'package:pill_nav_bar/pill_nav_bar.dart';
@@ -90,7 +93,7 @@ PillNavBar(
   // ...
   action: PillNavAction(
     icon: const Icon(Icons.add),
-    label: 'New post', // tooltip and screen reader label
+    label: 'New post', // screen reader label
     onTap: compose,
     placement: PillNavActionPlacement.trailing,
   ),
@@ -109,32 +112,62 @@ vibrates.
 
 ## Theme
 
-Every value comes from, in order: the bar's `theme` parameter, the
-`PillNavBarTheme` extension of your `ThemeData`, and defaults derived from the
-`ColorScheme` and `TextTheme`.
+Every value comes from, in order: the bar's `theme` parameter, the nearest
+`PillNavBarTheme`, and monochrome defaults for the brightness
+(`PillNavBarThemeData.fallback`).
 
 ```dart
-MaterialApp(
-  theme: ThemeData(
-    colorSchemeSeed: Colors.indigo,
-    extensions: const [
-      PillNavBarTheme(height: 64, iconSize: 24, maxTextScaleFactor: 1.2),
-    ],
+PillNavBarTheme(
+  data: const PillNavBarThemeData(
+    height: 64,
+    iconSize: 24,
+    maxTextScaleFactor: 1.2,
   ),
+  child: app,
 );
 ```
 
+`PillNavBarTheme` is an `InheritedWidget` of its own, not tied to Material's
+`ThemeData`. To give the bar your design system's colors, map them in the
+app's `builder`. The brightness defaults to the platform's; pass the app's
+when it has its own dark mode:
+
+```dart
+MaterialApp(
+  // ...
+  builder: (context, child) {
+    final scheme = Theme.of(context).colorScheme;
+    return PillNavBarTheme(
+      data: PillNavBarThemeData(
+        brightness: scheme.brightness,
+        indicatorColor: scheme.secondaryContainer,
+        selectedColor: scheme.onSecondaryContainer,
+        unselectedColor: scheme.onSurfaceVariant,
+        actionColor: scheme.primary,
+        actionForegroundColor: scheme.onPrimary,
+      ),
+      child: child!,
+    );
+  },
+);
+```
+
+`PillNavBarTheme.of(context)` gives the resolved values, every one non-null;
+inside a bar (in a custom surface, for instance) it includes the bar's own
+`theme`.
+
 | Field                   | Default                                     |
 | ----------------------- | ------------------------------------------- |
+| `brightness`            | The platform's (`MediaQuery`)               |
 | `height`                | 68                                          |
 | `gap`                   | 10, between the pill and a detached action  |
 | `margin`                | 16 at the sides, 12 at the bottom (minimum, inside a `SafeArea`) |
-| `indicatorColor`        | `ColorScheme.secondaryContainer`            |
-| `selectedColor`         | `ColorScheme.onSecondaryContainer`          |
-| `unselectedColor`       | `ColorScheme.onSurfaceVariant`              |
-| `actionColor`           | `ColorScheme.primary`: the fill of a `center` action, the icon of a detached one |
-| `actionForegroundColor` | `ColorScheme.onPrimary`: the icon of a `center` action |
-| `labelStyle`            | `TextTheme.labelSmall`                      |
+| `indicatorColor`        | Black at 8 % (dark: white at 16 %)          |
+| `selectedColor`         | Near black (dark: near white)               |
+| `unselectedColor`       | Gray                                        |
+| `actionColor`           | Near black (dark: near white): the fill of a `center` action, the icon of a detached one |
+| `actionForegroundColor` | White (dark: near black): the icon of a `center` action |
+| `labelStyle`            | The `DefaultTextStyle` at 11, `FontWeight.w500` |
 | `iconSize`              | 22                                          |
 | `spring`                | 400 ms, bounce 0.2                          |
 | `pressedScale`          | 0.92                                        |
@@ -145,7 +178,7 @@ MaterialApp(
 A `PillNavSurface` draws the bar's shapes. `buildLayer` wraps the whole bar
 once, and `buildSurface` draws each shape: the pill and the circle of a
 detached action. The default, `FrostedPillSurface`, blurs what lies behind
-each shape under a tint:
+each shape under a tint, white or near black after the bar's brightness:
 
 ```dart
 PillNavBar(
@@ -172,9 +205,10 @@ class FlatSurface extends PillNavSurface {
 
   @override
   Widget buildSurface(BuildContext context, PillNavShape shape, Widget child) {
+    final dark = PillNavBarTheme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
+        color: dark ? const Color(0xFF262626) : const Color(0xFFF2F2F2),
         shape: shape == PillNavShape.pill
             ? const StadiumBorder()
             : const CircleBorder(),
@@ -188,12 +222,17 @@ class FlatSurface extends PillNavSurface {
 ## Accessibility
 
 - Each tab is a tab to screen readers (`SemanticsRole.tab` inside a
-  `SemanticsRole.tabBar`), selected or not, and announced with its position,
-  "Tab 2 of 4", from `MaterialLocalizations.tabLabel`. Without
-  `MaterialLocalizations` (in a `CupertinoApp` or a `WidgetsApp`) it falls
-  back to `DefaultMaterialLocalizations`, in English.
-- The action button is a button labelled with `PillNavAction.label`, which is
-  also its tooltip.
+  `SemanticsRole.tabBar`), selected or not, and announced with its position:
+  "Tab 2 of 4", in English. Pass `tabSemanticsLabel` to translate it:
+
+  ```dart
+  PillNavBar(
+    // ...
+    tabSemanticsLabel: (index, count) => 'Pestaña ${index + 1} de $count',
+  )
+  ```
+
+- The action button is a button labelled with `PillNavAction.label`.
 - The layout and the indicator follow right-to-left text.
 - Labels follow the system text scale up to `maxTextScaleFactor` (1.3), so the
   bar keeps its height.

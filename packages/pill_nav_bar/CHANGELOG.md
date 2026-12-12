@@ -18,10 +18,12 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `trailing` or `above`.
 - `PillNavSurface` with `buildLayer` and `buildSurface`, and
   `FrostedPillSurface`, the default.
-- `PillNavBarTheme`, a `ThemeExtension` with values derived from the
-  `ColorScheme` and `TextTheme` when absent.
-- Tab semantics (selected state, "Tab N of M"), right-to-left layout, clamped
-  text scale and optional haptic feedback.
+- `PillNavBarTheme`, an `InheritedWidget` with a `PillNavBarThemeData`, and
+  monochrome defaults for light and dark (`PillNavBarThemeData.fallback`).
+- Tab semantics (selected state, "Tab N of M", translatable with
+  `tabSemanticsLabel`), right-to-left layout, clamped text scale and optional
+  haptic feedback.
+- Depends only on Flutter's widgets layer, without Material or Cupertino.
 
 [Unreleased]: https://github.com/aritzmmartinez/pill_nav_bar/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/aritzmmartinez/pill_nav_bar/releases/tag/v0.1.0

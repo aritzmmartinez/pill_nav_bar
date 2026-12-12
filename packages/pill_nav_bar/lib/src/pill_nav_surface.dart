@@ -1,6 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'pill_nav_bar.dart';
 import 'pill_nav_bar_theme.dart';
@@ -36,9 +36,10 @@ enum PillNavShape {
 ///     PillNavShape shape,
 ///     Widget child,
 ///   ) {
+///     final dark = PillNavBarTheme.of(context).brightness == Brightness.dark;
 ///     return DecoratedBox(
 ///       decoration: ShapeDecoration(
-///         color: Theme.of(context).colorScheme.surfaceContainer,
+///         color: dark ? const Color(0xFF262626) : const Color(0xFFF2F2F2),
 ///         shape: shape == PillNavShape.pill
 ///             ? const StadiumBorder()
 ///             : const CircleBorder(),
@@ -59,7 +60,7 @@ abstract class PillNavSurface {
   /// Draws [shape] behind [child].
   ///
   /// The bar lays the result out at the shape's size: the height of the bar
-  /// ([PillNavBarTheme.height]), and that same width for a
+  /// ([PillNavBarThemeData.height]), and that same width for a
   /// [PillNavShape.circle]. Read it with a [LayoutBuilder] when the drawing
   /// depends on it.
   Widget buildSurface(BuildContext context, PillNavShape shape, Widget child);
@@ -68,9 +69,8 @@ abstract class PillNavSurface {
 /// The default [PillNavSurface]: frosted glass, a tinted blur of what lies
 /// behind each shape.
 ///
-/// The blur needs something behind the bar to show; put the bar in
-/// [Scaffold.bottomNavigationBar] with [Scaffold.extendBody] set so the page
-/// scrolls under it.
+/// The blur needs something behind the bar to show: let the page scroll
+/// under the bar (in a Material app, with `Scaffold.extendBody`).
 class FrostedPillSurface extends PillNavSurface {
   /// Creates a frosted surface.
   const FrostedPillSurface({this.blurSigma = 20, this.tint});
@@ -78,8 +78,10 @@ class FrostedPillSurface extends PillNavSurface {
   /// The blur radius of the backdrop, in logical pixels.
   final double blurSigma;
 
-  /// The color laid over the blur. Defaults to [ColorScheme.surface] at 70 %
-  /// opacity.
+  /// The color laid over the blur.
+  ///
+  /// Defaults to white at 70 % opacity, or near black at 70 % when the
+  /// bar's [PillNavBarThemeData.brightness] is dark.
   final Color? tint;
 
   @override
@@ -94,9 +96,7 @@ class FrostedPillSurface extends PillNavSurface {
         filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color:
-                tint ??
-                Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
+            color: tint ?? _defaultTint(PillNavBarTheme.of(context)),
             shape: border,
           ),
           child: child,
@@ -105,3 +105,8 @@ class FrostedPillSurface extends PillNavSurface {
     );
   }
 }
+
+Color _defaultTint(PillNavBarThemeData theme) =>
+    theme.brightness == Brightness.dark
+    ? const Color(0xB31C1C1C)
+    : const Color(0xB3FFFFFF);

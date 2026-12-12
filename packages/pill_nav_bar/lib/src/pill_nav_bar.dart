@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import 'pill_nav_bar_theme.dart';
 import 'pill_nav_surface.dart';
@@ -63,7 +63,7 @@ class PillNavAction {
   /// through [IconTheme].
   final Widget icon;
 
-  /// What the button does, shown as its tooltip and read by screen readers.
+  /// What the button does, read by screen readers.
   final String label;
 
   /// Called when the button is tapped.
@@ -76,8 +76,8 @@ class PillNavAction {
 /// A floating pill of 2 to 5 tabs with an indicator that springs to the
 /// selected one, and an optional [PillNavAction].
 ///
-/// Put it in [Scaffold.bottomNavigationBar], with [Scaffold.extendBody] set
-/// so that content scrolls under the floating pill:
+/// In a Material app, put it in `Scaffold.bottomNavigationBar`, with
+/// `Scaffold.extendBody` set so that content scrolls under the floating pill:
 ///
 /// ```dart
 /// Scaffold(
@@ -96,12 +96,13 @@ class PillNavAction {
 ///
 /// The bar keeps a minimum margin inside a [SafeArea], and its labels
 /// follow the system text scale up to
-/// [PillNavBarTheme.maxTextScaleFactor].
+/// [PillNavBarThemeData.maxTextScaleFactor].
 ///
 /// Each tab is announced as a selected or unselected tab, with its position
-/// ("Tab 2 of 4") from [MaterialLocalizations.tabLabel]. Without a
-/// [MaterialLocalizations] ancestor (in a CupertinoApp or a [WidgetsApp]),
-/// the bar uses [DefaultMaterialLocalizations], in English.
+/// from [tabSemanticsLabel] ("Tab 2 of 4" by default).
+///
+/// The bar depends on no design system: it looks the same in a Material, a
+/// Cupertino or a plain [WidgetsApp], themed by [PillNavBarTheme].
 class PillNavBar extends StatelessWidget {
   /// Creates a bar of [items] with [currentIndex] selected.
   const PillNavBar({
@@ -113,6 +114,7 @@ class PillNavBar extends StatelessWidget {
     this.action,
     this.surface = const FrostedPillSurface(),
     this.theme,
+    this.tabSemanticsLabel,
     this.enableFeedback = true,
   }) : assert(
          items.length >= 2 && items.length <= 5,
@@ -151,8 +153,15 @@ class PillNavBar extends StatelessWidget {
   /// Defaults to a [FrostedPillSurface].
   final PillNavSurface surface;
 
-  /// Overrides the [PillNavBarTheme] of the app's theme for this bar.
-  final PillNavBarTheme? theme;
+  /// Overrides the nearest [PillNavBarTheme] for this bar.
+  final PillNavBarThemeData? theme;
+
+  /// The position of a tab that screen readers announce after its label,
+  /// given the tab's [index] in [items] (from 0) and their [count].
+  ///
+  /// Defaults to "Tab 2 of 4", in English: pass a translation in other
+  /// languages.
+  final String Function(int index, int count)? tabSemanticsLabel;
 
   /// Whether selecting another tab gives haptic feedback
   /// ([HapticFeedback.selectionClick]). The action button never does.
@@ -167,7 +176,16 @@ class PillNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = PillNavBarTheme.resolve(context, theme);
+    // Below this theme, PillNavBarTheme.of (in a surface, for instance)
+    // gives what the bar uses, its own theme included.
+    return PillNavBarTheme(
+      data: resolvePillNavBarTheme(context, theme),
+      child: Builder(builder: _build),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final t = PillNavBarTheme.of(context);
     final height = t.height!;
     final count = items.length;
     final action = this.action;
@@ -177,14 +195,7 @@ class PillNavBar extends StatelessWidget {
       'PillNavActionPlacement.center needs an even number of items, '
       'so that the action sits between the two middle tabs.',
     );
-    // Outside a MaterialApp (a CupertinoApp, a WidgetsApp) there may be no
-    // MaterialLocalizations: announce the tab positions in English then.
-    final localizations =
-        Localizations.of<MaterialLocalizations>(
-          context,
-          MaterialLocalizations,
-        ) ??
-        const DefaultMaterialLocalizations();
+    final tabPosition = tabSemanticsLabel ?? _englishPosition;
 
     void select(int index) {
       if (enableFeedback && index != currentIndex) {
@@ -197,9 +208,7 @@ class PillNavBar extends StatelessWidget {
       child: _Tab(
         item: items[i],
         selected: i == currentIndex,
-        semanticLabel:
-            '${items[i].label}\n'
-            '${localizations.tabLabel(tabIndex: i + 1, tabCount: count)}',
+        semanticLabel: '${items[i].label}\n${tabPosition(i, count)}',
         theme: t,
         onTap: () => select(i),
       ),
@@ -323,7 +332,9 @@ class PillNavBar extends StatelessWidget {
   }
 }
 
-Widget _icon(Widget icon, Color color, PillNavBarTheme theme) => Center(
+String _englishPosition(int index, int count) => 'Tab ${index + 1} of $count';
+
+Widget _icon(Widget icon, Color color, PillNavBarThemeData theme) => Center(
   child: IconTheme.merge(
     data: IconThemeData(color: color, size: theme.iconSize),
     child: icon,
@@ -443,7 +454,7 @@ class _Tab extends StatelessWidget {
   final PillNavItem item;
   final bool selected;
   final String semanticLabel;
-  final PillNavBarTheme theme;
+  final PillNavBarThemeData theme;
   final VoidCallback onTap;
 
   @override
@@ -491,25 +502,21 @@ class _ActionButton extends StatelessWidget {
   });
 
   final PillNavAction action;
-  final PillNavBarTheme theme;
+  final PillNavBarThemeData theme;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: action.label,
-      excludeFromSemantics: true,
-      child: Semantics(
-        container: true,
-        button: true,
-        label: action.label,
+    return Semantics(
+      container: true,
+      button: true,
+      label: action.label,
+      onTap: action.onTap,
+      excludeSemantics: true,
+      child: _Pressable(
+        scale: theme.pressedScale!,
         onTap: action.onTap,
-        excludeSemantics: true,
-        child: _Pressable(
-          scale: theme.pressedScale!,
-          onTap: action.onTap,
-          child: child,
-        ),
+        child: child,
       ),
     );
   }

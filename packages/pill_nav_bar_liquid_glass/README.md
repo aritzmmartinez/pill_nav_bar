@@ -44,7 +44,8 @@ PillNavBar(
 )
 ```
 
-Everything else (tabs, action button, theme) is `PillNavBar`'s.
+Everything else (tabs, action button, theme) is `PillNavBar`'s. Light or
+dark follows `PillNavBarThemeData.brightness`, the platform's by default.
 
 ### Options
 
@@ -52,9 +53,9 @@ Everything else (tabs, action button, theme) is `PillNavBar`'s.
 | --------------- | ---------------------------------------------------------------- |
 | `lightSettings` | `LiquidGlassSettings.ios27Light` without its rim shade           |
 | `darkSettings`  | `LiquidGlassSettings.ios27Dark`                                  |
-| `tintColor`     | `ColorScheme.surface` (light), `surfaceContainerHighest` (dark)  |
+| `tintColor`     | White (light), a dark gray (dark)                                |
 | `tintOpacity`   | 0.55                                                             |
-| `rimColor`      | `ColorScheme.onSurface` at 10 %                                  |
+| `rimColor`      | Black at 10 % (light), white at 10 % (dark)                      |
 | `quality`       | `GlassQuality.premium`                                           |
 
 ## Impeller

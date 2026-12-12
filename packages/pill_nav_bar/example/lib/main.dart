@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pill_nav_bar/pill_nav_bar.dart';
 import 'package:pill_nav_bar_liquid_glass/pill_nav_bar_liquid_glass.dart';
 
@@ -63,6 +63,12 @@ class _ExampleAppState extends State<ExampleApp> {
       theme: ThemeData(colorSchemeSeed: seed),
       darkTheme: ThemeData(colorSchemeSeed: seed, brightness: Brightness.dark),
       themeMode: _dark ? ThemeMode.dark : ThemeMode.light,
+      // The bar follows the platform brightness by default: give it the
+      // app's, which the switch below can change.
+      builder: (context, child) => PillNavBarTheme(
+        data: PillNavBarThemeData(brightness: Theme.brightnessOf(context)),
+        child: child!,
+      ),
       home: Home(dark: _dark, onDark: (dark) => setState(() => _dark = dark)),
     );
   }

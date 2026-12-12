@@ -24,7 +24,7 @@ jobs:
           flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           channel: stable
           cache: true
-      # The example needs liquid_glass_widgets (Flutter 3.41+), so on the
+      # The example needs material_ui (Flutter 3.47+), so on the
       # minimum only the package itself is resolved and analyzed. On stable,
       # pub get also resolves example/.
       - run: flutter pub get ${{ matrix.flutter != 'stable' && '--no-example' || '' }}

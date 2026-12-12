@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:pill_nav_bar/pill_nav_bar.dart';
 
@@ -31,12 +31,12 @@ class LiquidGlassPillSurface extends PillNavSurface {
     this.quality = GlassQuality.premium,
   });
 
-  /// The glass in a light theme.
+  /// The glass when the bar's [PillNavBarThemeData.brightness] is light.
   ///
   /// Defaults to [LiquidGlassSettings.ios27Light] without its rim shade.
   final LiquidGlassSettings? lightSettings;
 
-  /// The glass in a dark theme.
+  /// The glass when the bar's [PillNavBarThemeData.brightness] is dark.
   ///
   /// Defaults to [LiquidGlassSettings.ios27Dark].
   final LiquidGlassSettings? darkSettings;
@@ -47,14 +47,14 @@ class LiquidGlassPillSurface extends PillNavSurface {
 
   /// The tint of the glass, at [tintOpacity].
   ///
-  /// Defaults to [ColorScheme.surface] in a light theme and
-  /// [ColorScheme.surfaceContainerHighest] in a dark one.
+  /// Defaults to white, or a dark gray when the bar is dark.
   final Color? tintColor;
 
   /// The color of the rim along the top edge of each shape, fading out
   /// towards the middle.
   ///
-  /// Defaults to [ColorScheme.onSurface] at 10 % opacity.
+  /// Defaults to black at 10 % opacity, or white at 10 % when the bar is
+  /// dark.
   final Color? rimColor;
 
   /// The rendering quality of the glass.
@@ -62,13 +62,12 @@ class LiquidGlassPillSurface extends PillNavSurface {
 
   @override
   Widget buildLayer(BuildContext context, Widget child) {
-    final scheme = Theme.of(context).colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
+    final dark = _isDark(context);
     final settings = dark
         ? darkSettings ?? LiquidGlassSettings.ios27Dark
         : lightSettings ?? LiquidGlassSettings.ios27Light.copyWith(rimShade: 0);
     final tint =
-        tintColor ?? (dark ? scheme.surfaceContainerHighest : scheme.surface);
+        tintColor ?? (dark ? const Color(0xFF363636) : const Color(0xFFFFFFFF));
     return AdaptiveLiquidGlassLayer(
       quality: quality,
       // No blending: shapes a few pixels apart stay apart.
@@ -89,7 +88,9 @@ class LiquidGlassPillSurface extends PillNavSurface {
         return CustomPaint(
           foregroundPainter: _TopRim(
             rimColor ??
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+                (_isDark(context)
+                    ? const Color(0x1AFFFFFF)
+                    : const Color(0x1A000000)),
             radius,
           ),
           child: GlassContainer(
@@ -102,6 +103,9 @@ class LiquidGlassPillSurface extends PillNavSurface {
     );
   }
 }
+
+bool _isDark(BuildContext context) =>
+    PillNavBarTheme.of(context).brightness == Brightness.dark;
 
 class _TopRim extends CustomPainter {
   const _TopRim(this.color, this.radius);

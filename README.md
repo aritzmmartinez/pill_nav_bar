@@ -30,7 +30,8 @@ A floating pill bottom navigation bar for Flutter: a spring-animated indicator, 
   motion, and can follow a `PageView` as the user swipes.
 - **2 to 5 tabs and an optional action button**: `center`, `leading`,
   `trailing` or `above`.
-- **Themed with a `ThemeExtension`**, with defaults from your `ColorScheme`.
+- **Themed with its own `PillNavBarTheme`**, with monochrome defaults for
+  light and dark, and no Material or Cupertino in the core package.
 - **Accessible**: tab semantics, right-to-left layouts, clamped text scaling.
 - **Pluggable surfaces**: frosted glass by default, liquid glass in a separate
   package, or your own.
