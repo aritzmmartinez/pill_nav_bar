@@ -1,0 +1,35 @@
+name: Publish pill_nav_bar_liquid_glass
+
+# Publishes pill_nav_bar_liquid_glass to pub.dev with GitHub's OIDC token when a tag is pushed.
+# On pub.dev, enable automated publishing from GitHub Actions for this
+# repository with the tag pattern: pill_nav_bar_liquid_glass-v{{version}}
+#
+# dart-lang/setup-dart's reusable publish workflow runs `dart pub get`
+# without Flutter, which cannot resolve a Flutter package, so this workflow
+# sets up Flutter itself. setup-dart is still used for the OIDC token: it
+# configures the pub.dev credentials that `dart pub publish` reads.
+
+on:
+  push:
+    tags:
+      - 'pill_nav_bar_liquid_glass-v[0-9]+.[0-9]+.[0-9]+*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required for authentication using OIDC
+    defaults:
+      run:
+        working-directory: packages/pill_nav_bar_liquid_glass
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      # Publish against pill_nav_bar from pub.dev, as users will get it.
+      - run: rm pubspec_overrides.yaml
+      - run: flutter pub get
+      - run: flutter test
+      - run: dart pub publish --force

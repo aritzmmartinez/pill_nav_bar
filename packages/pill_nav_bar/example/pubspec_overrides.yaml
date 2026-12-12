@@ -1,0 +1,5 @@
+# pill_nav_bar_liquid_glass asks for pill_nav_bar from pub.dev: use this
+# repository's instead.
+dependency_overrides:
+  pill_nav_bar:
+    path: ..

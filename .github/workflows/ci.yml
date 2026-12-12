@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pill_nav_bar:
+    name: pill_nav_bar (Flutter ${{ matrix.flutter }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/pill_nav_bar
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.32.0: the minimum in pubspec.yaml.
+        flutter: ["3.32.0", stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter == 'stable' && '' || matrix.flutter }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # The example needs liquid_glass_widgets (Flutter 3.41+), so on the
+      # minimum only the package itself is analyzed.
+      - name: Analyze (package)
+        if: matrix.flutter != 'stable'
+        run: flutter analyze lib test
+      - name: Analyze (package and example)
+        if: matrix.flutter == 'stable'
+        run: |
+          (cd example && flutter pub get)
+          flutter analyze lib test example
+      # Formatting can differ between SDK versions: check it with stable only.
+      - name: Check formatting
+        if: matrix.flutter == 'stable'
+        run: dart format --output=none --set-exit-if-changed lib test example/lib
+      - run: flutter test
+      - run: dart pub publish --dry-run
+
+  pill_nav_bar_liquid_glass:
+    name: pill_nav_bar_liquid_glass (Flutter ${{ matrix.flutter }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/pill_nav_bar_liquid_glass
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.41.0: the minimum of liquid_glass_widgets.
+        flutter: ["3.41.0", stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter == 'stable' && '' || matrix.flutter }}
+          channel: stable
+          cache: true
+      # pubspec_overrides.yaml points pill_nav_bar at ../pill_nav_bar.
+      - run: flutter pub get
+      - run: flutter analyze
+      - name: Check formatting
+        if: matrix.flutter == 'stable'
+        run: dart format --output=none --set-exit-if-changed .
+      - run: flutter test
+      - run: dart pub publish --dry-run

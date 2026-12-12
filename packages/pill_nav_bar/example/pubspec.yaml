@@ -1,0 +1,23 @@
+name: pill_nav_bar_example
+description: Shows pill_nav_bar and pill_nav_bar_liquid_glass.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  liquid_glass_widgets: ^1.16.0
+  pill_nav_bar:
+    path: ..
+  pill_nav_bar_liquid_glass:
+    path: ../../pill_nav_bar_liquid_glass
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

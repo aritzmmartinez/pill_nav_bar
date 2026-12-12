@@ -1,0 +1,4 @@
+# Development and CI only: use pill_nav_bar from this repository.
+dependency_overrides:
+  pill_nav_bar:
+    path: ../pill_nav_bar

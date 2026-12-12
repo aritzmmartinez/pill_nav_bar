@@ -1,0 +1,27 @@
+name: pill_nav_bar_liquid_glass
+description: Draws a pill_nav_bar bottom navigation bar as liquid glass with liquid_glass_widgets, sharing one glass layer between the pill and its action button.
+version: 0.1.0
+repository: https://github.com/aritzmmartinez/pill_nav_bar/tree/main/packages/pill_nav_bar_liquid_glass
+issue_tracker: https://github.com/aritzmmartinez/pill_nav_bar/issues
+
+topics:
+  - navigation
+  - bottom-navigation-bar
+  - ui
+  - animation
+  - liquid-glass
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  liquid_glass_widgets: ^1.16.0
+  pill_nav_bar: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

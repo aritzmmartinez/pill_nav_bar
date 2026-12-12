@@ -1,0 +1,25 @@
+name: pill_nav_bar
+description: A floating pill bottom navigation bar with a spring-animated indicator, an optional action button in four placements and pluggable surfaces.
+version: 0.1.0
+repository: https://github.com/aritzmmartinez/pill_nav_bar/tree/main/packages/pill_nav_bar
+issue_tracker: https://github.com/aritzmmartinez/pill_nav_bar/issues
+
+topics:
+  - navigation
+  - bottom-navigation-bar
+  - ui
+  - animation
+  - widget
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
