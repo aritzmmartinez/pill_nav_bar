@@ -27,7 +27,7 @@ with [pill_nav_bar_liquid_glass](https://pub.dev/packages/pill_nav_bar_liquid_gl
 flutter pub add pill_nav_bar
 ```
 
-Requires Flutter 3.32 or later.
+Requires Flutter 3.41 or later.
 
 ## Usage
 

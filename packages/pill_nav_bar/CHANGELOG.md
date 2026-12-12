@@ -24,6 +24,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tabSemanticsLabel`), right-to-left layout, clamped text scale and optional
   haptic feedback.
 - Depends only on Flutter's widgets layer, without Material or Cupertino.
+  Requires Flutter 3.41 or later.
 
 [Unreleased]: https://github.com/aritzmmartinez/pill_nav_bar/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/aritzmmartinez/pill_nav_bar/releases/tag/v0.1.0

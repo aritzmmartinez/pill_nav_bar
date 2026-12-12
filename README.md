@@ -41,7 +41,7 @@ A floating pill bottom navigation bar for Flutter: a spring-animated indicator, 
 
 | Package | Version | |
 | ------- | ------- | - |
-| [pill_nav_bar](packages/pill_nav_bar) | [![pub](https://img.shields.io/pub/v/pill_nav_bar.svg)](https://pub.dev/packages/pill_nav_bar) | The bar, its theme and the frosted surface. Flutter 3.32+. |
+| [pill_nav_bar](packages/pill_nav_bar) | [![pub](https://img.shields.io/pub/v/pill_nav_bar.svg)](https://pub.dev/packages/pill_nav_bar) | The bar, its theme and the frosted surface. Flutter 3.41+. |
 | [pill_nav_bar_liquid_glass](packages/pill_nav_bar_liquid_glass) | [![pub](https://img.shields.io/pub/v/pill_nav_bar_liquid_glass.svg)](https://pub.dev/packages/pill_nav_bar_liquid_glass) | Draws the bar as liquid glass with [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets). Flutter 3.41+. |
 
 Liquid glass lives in its own package so the core stays dependency-free and

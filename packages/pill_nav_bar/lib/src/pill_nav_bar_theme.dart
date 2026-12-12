@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show Brightness, lerpDouble;
 
 import 'package:flutter/widgets.dart';
 

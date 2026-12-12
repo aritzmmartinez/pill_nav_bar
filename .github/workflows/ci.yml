@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 3.32.0: the minimum in pubspec.yaml.
-        flutter: ["3.32.0", stable]
+        # 3.41.0: the minimum of both packages.
+        flutter: ["3.41.0", stable]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 3.41.0: the minimum of liquid_glass_widgets.
+        # 3.41.0: the minimum of both packages.
         flutter: ["3.41.0", stable]
     steps:
       - uses: actions/checkout@v4

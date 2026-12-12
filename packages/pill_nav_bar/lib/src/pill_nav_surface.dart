@@ -1,4 +1,4 @@
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' show Brightness, ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
