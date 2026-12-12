@@ -21,20 +21,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ matrix.flutter == 'stable' && '' || matrix.flutter }}
+          flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           channel: stable
           cache: true
-      - run: flutter pub get
       # The example needs liquid_glass_widgets (Flutter 3.41+), so on the
-      # minimum only the package itself is analyzed.
+      # minimum only the package itself is resolved and analyzed. On stable,
+      # pub get also resolves example/.
+      - run: flutter pub get ${{ matrix.flutter != 'stable' && '--no-example' || '' }}
       - name: Analyze (package)
         if: matrix.flutter != 'stable'
         run: flutter analyze lib test
       - name: Analyze (package and example)
         if: matrix.flutter == 'stable'
-        run: |
-          (cd example && flutter pub get)
-          flutter analyze lib test example
+        run: flutter analyze lib test example
       # Formatting can differ between SDK versions: check it with stable only.
       - name: Check formatting
         if: matrix.flutter == 'stable'
@@ -57,7 +56,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ matrix.flutter == 'stable' && '' || matrix.flutter }}
+          flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           channel: stable
           cache: true
       # pubspec_overrides.yaml points pill_nav_bar at ../pill_nav_bar.
