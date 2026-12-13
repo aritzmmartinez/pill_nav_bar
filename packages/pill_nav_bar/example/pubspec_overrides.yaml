@@ -1,5 +1,7 @@
-# pill_nav_bar_liquid_glass asks for pill_nav_bar from pub.dev: use this
-# repository's instead.
+# Development and CI only: use both packages from this repository. Left out
+# of the published package by .pubignore.
 dependency_overrides:
   pill_nav_bar:
     path: ..
+  pill_nav_bar_liquid_glass:
+    path: ../../pill_nav_bar_liquid_glass

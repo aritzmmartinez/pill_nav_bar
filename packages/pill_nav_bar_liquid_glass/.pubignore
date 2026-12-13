@@ -1,0 +1,2 @@
+# Local paths to this repository, for development and CI only.
+pubspec_overrides.yaml

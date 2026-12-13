@@ -12,10 +12,8 @@ dependencies:
     sdk: flutter
   liquid_glass_widgets: ^1.16.0
   material_ui: ^1.13.0
-  pill_nav_bar:
-    path: ..
-  pill_nav_bar_liquid_glass:
-    path: ../../pill_nav_bar_liquid_glass
+  pill_nav_bar: ^0.1.0
+  pill_nav_bar_liquid_glass: ^0.1.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
