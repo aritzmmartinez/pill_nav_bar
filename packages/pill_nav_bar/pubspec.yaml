@@ -4,6 +4,14 @@ version: 0.1.0
 repository: https://github.com/aritzmmartinez/pill_nav_bar/tree/main/packages/pill_nav_bar
 issue_tracker: https://github.com/aritzmmartinez/pill_nav_bar/issues
 
+screenshots:
+  - description: The bar with its default frosted surface and a trailing action button, in light mode.
+    path: doc/screenshot.png
+  - description: With pill_nav_bar_liquid_glass. Changing tabs by tapping and swiping, scrolling under the glass, the action button, then dark mode.
+    path: doc/demo.webp
+  - description: The bar with its default frosted surface and a trailing action button, in dark mode.
+    path: doc/screenshot_dark.png
+
 topics:
   - navigation
   - bottom-navigation-bar

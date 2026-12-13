@@ -6,6 +6,10 @@ import 'package:pill_nav_bar_liquid_glass/pill_nav_bar_liquid_glass.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // tool/record_demo.sh builds with RECORDING=true: no system bars on screen.
+  if (const bool.fromEnvironment('RECORDING')) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
   // Only needed for the liquid glass surface.
   await LiquidGlassWidgets.initialize();
   runApp(
@@ -285,7 +289,14 @@ class _Page extends StatelessWidget {
             margin: const EdgeInsets.only(top: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: Colors.primaries[(seed * 3 + i) % Colors.primaries.length],
+              // Gradients rather than flat colors, so the blur shows.
+              gradient: LinearGradient(
+                colors: [
+                  Colors.primaries[(seed * 3 + i) % Colors.primaries.length],
+                  Colors.primaries[(seed * 3 + i + 4) %
+                      Colors.primaries.length],
+                ],
+              ),
             ),
           ),
       ],

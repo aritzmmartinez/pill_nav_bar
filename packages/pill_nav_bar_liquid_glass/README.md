@@ -7,6 +7,8 @@ The pill and a detached action button share one glass layer, so what lies
 behind the bar is captured once. Both are superellipses with a fine
 gradient rim along their top edge.
 
+![pill_nav_bar with pill_nav_bar_liquid_glass](https://raw.githubusercontent.com/aritzmmartinez/pill_nav_bar/main/packages/pill_nav_bar/doc/demo.webp)
+
 ## Installation
 
 ```sh

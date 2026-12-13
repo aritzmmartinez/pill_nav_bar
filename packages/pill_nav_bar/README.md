@@ -5,8 +5,12 @@ selected tab, an optional action button sits in one of four places, and the
 surface behind it is yours to choose: frosted glass by default, or liquid glass
 with [pill_nav_bar_liquid_glass](https://pub.dev/packages/pill_nav_bar_liquid_glass).
 
-<!-- TODO: record doc/demo.gif -->
-![pill_nav_bar](https://raw.githubusercontent.com/aritzmmartinez/pill_nav_bar/main/packages/pill_nav_bar/doc/demo.gif)
+![pill_nav_bar with pill_nav_bar_liquid_glass](https://raw.githubusercontent.com/aritzmmartinez/pill_nav_bar/main/packages/pill_nav_bar/doc/demo.webp)
+
+<sub>Shown with pill_nav_bar_liquid_glass. On its own, pill_nav_bar draws the
+frosted surface below.</sub>
+
+<img src="https://raw.githubusercontent.com/aritzmmartinez/pill_nav_bar/main/packages/pill_nav_bar/doc/screenshot.png" alt="pill_nav_bar with its default frosted surface" width="270">
 
 - A spring-animated indicator (400 ms, bounce 0.2) that jumps when the system
   asks to reduce motion, and can follow a `PageView` as the user swipes.

@@ -23,8 +23,12 @@ A floating pill bottom navigation bar for Flutter: a spring-animated indicator, 
 
 ---
 
-<!-- TODO: record packages/pill_nav_bar/doc/demo.gif -->
-![pill_nav_bar](packages/pill_nav_bar/doc/demo.gif)
+![pill_nav_bar with pill_nav_bar_liquid_glass](packages/pill_nav_bar/doc/demo.webp)
+
+<sub>Shown with pill_nav_bar_liquid_glass. On its own, pill_nav_bar draws the
+frosted surface below.</sub>
+
+<img src="packages/pill_nav_bar/doc/screenshot.png" alt="pill_nav_bar with its default frosted surface" width="270">
 
 - **A spring-animated indicator** that jumps when the system asks to reduce
   motion, and can follow a `PageView` as the user swipes.
